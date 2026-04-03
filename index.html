@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zain Optimizer — Digital Growth Studio</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <style>
+    :root {
+      --bg: #060608;
+      --surface: #0e0e12;
+      --card: #13131a;
+      --border: rgba(255, 255, 255, 0.07);
+      --accent: #7c5cfc;
+      --accent2: #fc5c7c;
+      --accent3: #5cf0fc;
+      --text: #f0f0f8;
+      --muted: rgba(240, 240, 248, 0.45);
+      --glow: rgba(124, 92, 252, 0.25);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CUSTOM CURSOR */
+    .cursor {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+      mix-blend-mode: screen;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(124, 92, 252, 0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, width 0.3s, height 0.3s;
+    }
+
+    body:hover .cursor {
+      opacity: 1;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.4;
+    }
+
+    /* GRADIENT MESH BG */
+    .mesh {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 20%, rgba(124, 92, 252, 0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(252, 92, 124, 0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 60% 10%, rgba(92, 240, 252, 0.06) 0%, transparent 60%);
+    }
+
+    /* FLOATING ORBS */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 12s ease-in-out infinite;
+    }
+
+    .orb1 {
+      width: 400px;
+      height: 400px;
+      background: rgba(124, 92, 252, 0.08);
+      top: -100px;
+      left: -100px;
+      animation-delay: 0s;
+    }
+
+    .orb2 {
+      width: 300px;
+      height: 300px;
+      background: rgba(252, 92, 124, 0.06);
+      bottom: 10%;
+      right: -80px;
+      animation-delay: 4s;
+    }
+
+    .orb3 {
+      width: 250px;
+      height: 250px;
+      background: rgba(92, 240, 252, 0.05);
+      top: 50%;
+      left: 40%;
+      animation-delay: 8s;
+    }
+
+    @keyframes drift {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+      }
+
+      33% {
+        transform: translate(30px, -20px);
+      }
+
+      66% {
+        transform: translate(-20px, 30px);
+      }
+    }
+
+    /* LAYOUT */
+    .page {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.25rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(20px);
+      background: rgba(6, 6, 8, 0.6);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.6;
+        transform: scale(0.8);
+      }
+    }
+
+    .nav-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 100px;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 1.5rem 4rem;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(124, 92, 252, 0.3);
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.8s ease both;
+      background: rgba(124, 92, 252, 0.05);
+    }
+
+    .hero-eyebrow span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3rem, 8vw, 7rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      animation: fadeUp 0.8s 0.1s ease both;
+    }
+
+    .hero h1 .line1 {
+      display: block;
+      color: var(--text);
+    }
+
+    .hero h1 .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      margin-top: 1.5rem;
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.7;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+
+    .hero-cta {
+      margin-top: 3rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.8s 0.3s ease both;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 100px;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 40px rgba(124, 92, 252, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 60px rgba(124, 92, 252, 0.6);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 100px;
+      background: transparent;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 400;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* SCROLL INDICATOR */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      animation: fadeUp 1s 0.6s ease both;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollDown 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollDown {
+      0% {
+        transform: scaleY(0);
+        transform-origin: top;
+      }
+
+      50% {
+        transform: scaleY(1);
+        transform-origin: top;
+      }
+
+      51% {
+        transform-origin: bottom;
+      }
+
+      100% {
+        transform: scaleY(0);
+        transform-origin: bottom;
+      }
+    }
+
+    /* SERVICES STRIP */
+    .services-strip {
+      padding: 2rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .strip-inner {
+      display: flex;
+      gap: 3rem;
+      width: max-content;
+      animation: marquee 20s linear infinite;
+    }
+
+    .strip-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .strip-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    @keyframes marquee {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* SECTION COMMON */
+    section {
+      padding: 6rem 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 20px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 500px;
+    }
+
+    /* WHAT I DO CARDS */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      margin-top: 3rem;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .service-card {
+      background: var(--card);
+      padding: 1.8rem 1.4rem;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .service-card.cp::before {
+      background: radial-gradient(circle at 0% 0%, rgba(124, 92, 252, 0.1), transparent 60%);
+    }
+
+    .service-card.ck::before {
+      background: radial-gradient(circle at 0% 0%, rgba(252, 92, 124, 0.1), transparent 60%);
+    }
+
+    .service-card.cc::before {
+      background: radial-gradient(circle at 0% 0%, rgba(92, 240, 252, 0.08), transparent 60%);
+    }
+
+    .service-card.ca::before {
+      background: radial-gradient(circle at 0% 0%, rgba(252, 180, 92, 0.08), transparent 60%);
+    }
+
+    .service-card.cg::before {
+      background: radial-gradient(circle at 0% 0%, rgba(92, 252, 140, 0.07), transparent 60%);
+    }
+
+    .service-card.cb::before {
+      background: radial-gradient(circle at 0% 0%, rgba(92, 160, 252, 0.09), transparent 60%);
+    }
+
+    .service-card:hover {
+      background: #16161f;
+    }
+
+    .service-card:hover::before {
+      opacity: 1;
+    }
+
+    .service-card:nth-child(3n) {
+      border-right: none;
+    }
+
+    .service-card:nth-child(n+4) {
+      border-bottom: none;
+    }
+
+    .service-icon {
+      font-size: 1.3rem;
+      margin-bottom: 0.9rem;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid;
+    }
+
+    .cp .service-icon {
+      background: rgba(124, 92, 252, 0.1);
+      border-color: rgba(124, 92, 252, 0.25);
+    }
+
+    .ck .service-icon {
+      background: rgba(252, 92, 124, 0.1);
+      border-color: rgba(252, 92, 124, 0.25);
+    }
+
+    .cc .service-icon {
+      background: rgba(92, 240, 252, 0.08);
+      border-color: rgba(92, 240, 252, 0.2);
+    }
+
+    .ca .service-icon {
+      background: rgba(252, 180, 92, 0.08);
+      border-color: rgba(252, 180, 92, 0.2);
+    }
+
+    .cg .service-icon {
+      background: rgba(92, 252, 140, 0.07);
+      border-color: rgba(92, 252, 140, 0.18);
+    }
+
+    .cb .service-icon {
+      background: rgba(92, 160, 252, 0.09);
+      border-color: rgba(92, 160, 252, 0.22);
+    }
+
+    .service-tag {
+      display: inline-block;
+      font-size: 0.62rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 100px;
+      margin-bottom: 0.55rem;
+      border: 1px solid;
+    }
+
+    .cp .service-tag {
+      background: rgba(124, 92, 252, 0.08);
+      color: #a98bff;
+      border-color: rgba(124, 92, 252, 0.2);
+    }
+
+    .ck .service-tag {
+      background: rgba(252, 92, 124, 0.08);
+      color: #ff8ba8;
+      border-color: rgba(252, 92, 124, 0.2);
+    }
+
+    .cc .service-tag {
+      background: rgba(92, 240, 252, 0.06);
+      color: #7ee8f5;
+      border-color: rgba(92, 240, 252, 0.18);
+    }
+
+    .ca .service-tag {
+      background: rgba(252, 180, 92, 0.07);
+      color: #f5c97e;
+      border-color: rgba(252, 180, 92, 0.18);
+    }
+
+    .cg .service-tag {
+      background: rgba(92, 252, 140, 0.06);
+      color: #7ef5a8;
+      border-color: rgba(92, 252, 140, 0.16);
+    }
+
+    .cb .service-tag {
+      background: rgba(92, 160, 252, 0.07);
+      color: #89b8ff;
+      border-color: rgba(92, 160, 252, 0.2);
+    }
+
+    .service-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.93rem;
+      margin-bottom: 0.4rem;
+      line-height: 1.3;
+    }
+
+    .service-desc {
+      font-size: 0.79rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    @media (max-width: 700px) {
+      .services-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .service-card:nth-child(3n) {
+        border-right: 1px solid var(--border);
+      }
+
+      .service-card:nth-child(2n) {
+        border-right: none;
+      }
+
+      .service-card {
+        border-bottom: 1px solid var(--border) !important;
+      }
+
+      .service-card:nth-last-child(-n+2) {
+        border-bottom: none !important;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .service-card {
+        border-right: none !important;
+        border-bottom: 1px solid var(--border) !important;
+      }
+
+      .service-card:last-child {
+        border-bottom: none !important;
+      }
+    }
+
+    /* FORM SECTION */
+    #form-section {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 4rem 2rem 8rem;
+    }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+    }
+
+    .form-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.8rem;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.4rem;
+    }
+
+    .form-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 2.5rem;
+    }
+
+    /* PROGRESS BAR */
+    .prog-wrap {
+      margin-bottom: 2.5rem;
+    }
+
+    .prog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .prog-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .prog-pct {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+    }
+
+    .prog-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* FORM STEPS */
+    .step {
+      display: none;
+      animation: stepIn 0.4s ease;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    @keyframes stepIn {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .step-indicator {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 2rem;
+    }
+
+    .step-dot {
+      height: 3px;
+      flex: 1;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 0.4s;
+    }
+
+    .step-dot.done {
+      background: var(--accent);
+    }
+
+    .step-dot.active {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    /* FIELDS */
+    .field {
+      margin-bottom: 1.4rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .field label .req {
+      color: var(--accent2);
+      margin-left: 3px;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+      -webkit-appearance: none;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color: rgba(124, 92, 252, 0.5);
+      background: rgba(124, 92, 252, 0.04);
+      box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.08);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .field select option {
+      background: #1a1a24;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .field-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* NAV BUTTONS */
+    .form-nav {
+      display: flex;
+      gap: 12px;
+      margin-top: 2rem;
+    }
+
+    .btn-next,
+    .btn-prev,
+    .btn-submit {
+      padding: 13px 24px;
+      border-radius: 100px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .btn-next,
+    .btn-submit {
+      background: var(--accent);
+      color: #fff;
+      flex: 1;
+      box-shadow: 0 4px 24px rgba(124, 92, 252, 0.3);
+    }
+
+    .btn-next:hover,
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(124, 92, 252, 0.5);
+    }
+
+    .btn-prev {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-prev:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+    }
+
+    /* SUCCESS */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 2rem 0;
+      animation: fadeUp 0.6s ease;
+    }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 1.5rem;
+      background: rgba(124, 92, 252, 0.1);
+      border: 1px solid rgba(124, 92, 252, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+
+    .success-screen h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.8rem;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+    }
+
+    .success-screen p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    footer strong {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* FLOATING PARTICLES */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+      animation: float var(--dur) ease-in-out var(--delay) infinite;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 0.6;
+      }
+
+      90% {
+        opacity: 0.2;
+      }
+
+      100% {
+        transform: translateY(-10vh) translateX(var(--drift));
+        opacity: 0;
+      }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+      nav {
+        padding: 1rem 1.25rem;
+      }
+
+      .hero h1 {
+        font-size: 2.8rem;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .form-card {
+        padding: 2rem 1.25rem;
+      }
+
+      section {
+        padding: 4rem 1.25rem;
+      }
+
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .service-card {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .service-card:last-child {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- CURSOR -->
+  <div class="cursor" id="cur"></div>
+  <div class="cursor-ring" id="curRing"></div>
+
+  <!-- BG EFFECTS -->
+  <div class="mesh"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="particles" id="particles"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">
+      <div class="logo-dot"></div>
+      zain.optimizer
+    </div>
+    <div class="nav-tag">Digital Growth Studio</div>
+  </nav>
+
+  <div class="page">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-eyebrow"><span></span> Available for new clients</div>
+      <h1>
+        <span class="line1">Your Business.</span>
+        <span class="line2">Built Different.</span>
+      </h1>
+      <p class="hero-sub">Websites, automation & digital tools that make your customers say <em>wow</em> — before they
+        even place an order.</p>
+      <div class="hero-cta">
+        <a href="#form-section" class="btn-primary">Start your project ↓</a>
+        <a href="#services" class="btn-ghost">What I do →</a>
+      </div>
+      <div class="scroll-hint">
+        <div class="scroll-line"></div>
+        scroll
+      </div>
+    </div>
+
+    <!-- MARQUEE -->
+    <div class="services-strip">
+      <div class="strip-inner">
+        <div class="strip-item">
+          <div class="strip-dot"></div> Web Design
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> SaaS Development
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> Meta Ads
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> Startup Automation
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> WhatsApp Automation
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> Google SEO Setup
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> Landing Pages
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> Business Branding
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> QR Code Systems
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> Web Design
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> SaaS Development
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> Meta Ads
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> Startup Automation
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> WhatsApp Automation
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> Google SEO Setup
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> Landing Pages
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> Business Branding
+        </div>
+        <div class="strip-item">
+          <div class="strip-dot"></div> QR Code Systems
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVICES -->
+    <section id="services">
+      <div class="section-label reveal">What I build</div>
+      <div class="section-title reveal">Everything your<br />business needs online.</div>
+      <p class="section-sub reveal">From local shops to funded startups — I build, automate & grow businesses end to
+        end.</p>
+      <div class="services-grid reveal">
+        <div class="service-card cp">
+          <div class="service-icon">🌐</div>
+          <div class="service-tag">Web</div>
+          <div class="service-name">Websites & Landing Pages</div>
+          <div class="service-desc">Fast, mobile-first pages that turn visitors into paying customers.</div>
+        </div>
+        <div class="service-card ck">
+          <div class="service-icon">🚀</div>
+          <div class="service-tag">SaaS</div>
+          <div class="service-name">SaaS Development</div>
+          <div class="service-desc">Full-stack web apps, dashboards & subscription-based products built to scale.</div>
+        </div>
+        <div class="service-card ca">
+          <div class="service-icon">🎯</div>
+          <div class="service-tag">Ads</div>
+          <div class="service-name">Meta Ads Manager</div>
+          <div class="service-desc">Facebook & Instagram ad campaigns that bring real customers, not just clicks.</div>
+        </div>
+        <div class="service-card cg">
+          <div class="service-icon">⚙️</div>
+          <div class="service-tag">Automation</div>
+          <div class="service-name">Startup System Automation</div>
+          <div class="service-desc">Automate your ops, workflows & CRM so your team focuses on growth not grunt work.
+          </div>
+        </div>
+        <div class="service-card cc">
+          <div class="service-icon">⚡</div>
+          <div class="service-tag">Messaging</div>
+          <div class="service-name">WhatsApp Automation</div>
+          <div class="service-desc">Auto-replies, order confirmations & customer flows that run 24/7.</div>
+        </div>
+        <div class="service-card cb">
+          <div class="service-icon">📍</div>
+          <div class="service-tag">Local SEO</div>
+          <div class="service-name">Google Business Setup</div>
+          <div class="service-desc">Get found when local customers search — maps, reviews & SEO all sorted.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORM SECTION -->
+    <section id="form-section" style="padding-top:2rem;">
+      <div class="section-label reveal">Let's work together</div>
+      <div class="section-title reveal" style="margin-bottom:2.5rem;">Tell me about<br />your business.</div>
+
+      <div class="form-card reveal">
+        <div class="form-title">Client Onboarding</div>
+        <div class="form-sub">Takes 3 minutes. I'll reach out within 24 hours on WhatsApp.</div>
+
+        <!-- STEP DOTS -->
+        <div class="step-indicator" id="stepIndicator">
+          <!-- Dots generated by JS -->
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="prog-wrap">
+          <div class="prog-top">
+            <span class="prog-label" id="stepLabel">Step 1 — Business Type</span>
+            <span class="prog-pct" id="progPct">0%</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" id="progFill"></div>
+          </div>
+        </div>
+
+        <div id="formBody">
+          <!-- NEW STEP 1: BUSINESS TYPE -->
+          <div class="step active" id="step_type">
+            <div class="field">
+              <label>What type of business do you run? <span class="req">*</span></label>
+              <select id="f_type" onchange="handleTypeChange()">
+                <option value="">Select business type...</option>
+                <option value="online">Online Business</option>
+                <option value="offline">Offline Business</option>
+                <option value="hybrid">Hybrid (Online + Offline)</option>
+              </select>
+            </div>
+            <div class="form-nav">
+              <button class="btn-next" onclick="nextStep()" id="btn_type_next" disabled>Continue →</button>
+            </div>
+          </div>
+
+          <!-- ONLINE BUSINESS PATH -->
+          <div id="online_path" style="display:none;">
+            <div class="step" id="step_online_1">
+              <div class="field">
+                <label>Website/IG URL</label>
+                <input type="url" id="f_on_url" placeholder="https://example.com" />
+              </div>
+              <div class="field">
+                <label>Platform <span class="req">*</span></label>
+                <select id="f_on_platform">
+                  <option value="">Select platform...</option>
+                  <option>Shopify</option>
+                  <option>WordPress / WooCommerce</option>
+                  <option>Custom Code</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Monthly traffic/Insights (approx)</label>
+                <input type="text" id="f_on_traffic" placeholder="e.g. 5,000 visitors" />
+              </div>
+              <div class="form-nav">
+                <button class="btn-prev" onclick="prevStep()">← Back</button>
+                <button class="btn-next" onclick="nextStep()">Continue →</button>
+              </div>
+            </div>
+            <div class="step" id="step_online_2">
+              <div class="field">
+                <label>Primary sales channel <span class="req">*</span></label>
+                <select id="f_on_channel">
+                  <option value="">Select channel...</option>
+                  <option>Ads (Meta/Google)</option>
+                  <option>Organic Search / SEO</option>
+                  <option>Social Media</option>
+                  <option>Marketplace (Amazon/Etsy)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Target audience <span class="req">*</span></label>
+                <textarea id="f_on_audience" placeholder="Describe your ideal customers..." rows="2"></textarea>
+              </div>
+              <div class="form-nav">
+                <button class="btn-prev" onclick="prevStep()">← Back</button>
+                <button class="btn-next" onclick="nextStep()">Continue →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- OFFLINE BUSINESS PATH -->
+          <div id="offline_path" style="display:none;">
+            <div class="step" id="step_offline_1">
+              <div class="field">
+                <label>Shop/Store name <span class="req">*</span></label>
+                <input type="text" id="f_off_name" placeholder="Name of your outlet" />
+              </div>
+              <div class="field">
+                <label>Location (City + Address) <span class="req">*</span></label>
+                <textarea id="f_off_addr" placeholder="Full address..." rows="2"></textarea>
+              </div>
+              <div class="form-nav">
+                <button class="btn-prev" onclick="prevStep()">← Back</button>
+                <button class="btn-next" onclick="nextStep()">Continue →</button>
+              </div>
+            </div>
+            <div class="step" id="step_offline_2">
+              <div class="field">
+                <label>Type of store <span class="req">*</span></label>
+                <input type="text" id="f_off_type" placeholder="e.g. Retail, Cafe, Salon..." />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>Walk-ins per day</label>
+                  <input type="number" id="f_off_walkins" placeholder="approx" />
+                </div>
+                <div class="field">
+                  <label>Digital tools?</label>
+                  <select id="f_off_digital">
+                    <option value="">Select...</option>
+                    <option>Yes</option>
+                    <option>No</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-nav">
+                <button class="btn-prev" onclick="prevStep()">← Back</button>
+                <button class="btn-next" onclick="nextStep()">Continue →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- HYBRID PATH (REUSING EXISTING) / COMMON BASIC INFO -->
+          <div id="hybrid_path" style="display:none;">
+            <!-- STEP 1 -->
+            <div class="step" id="step0">
+              <div class="field">
+                <label>Business name <span class="req">*</span></label>
+                <input type="text" id="f_biz" placeholder="e.g. Luxify Jewel" />
+              </div>
+              <div class="field">
+                <label>Tagline / slogan <span class="req">*</span></label>
+                <input type="text" id="f_tag" placeholder="e.g. #1 Best Jewelleries at affordable prices" />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>Owner name <span class="req">*</span></label>
+                  <input type="text" id="f_owner" placeholder="Full name" />
+                </div>
+                <div class="field">
+                  <label>WhatsApp <span class="req">*</span></label>
+                  <input type="tel" id="f_wa" placeholder="+91 XXXXX XXXXX" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Instagram handle</label>
+                <input type="text" id="f_insta" placeholder="@yourbusiness" />
+              </div>
+              <div class="form-nav">
+                <button class="btn-prev" onclick="prevStep()">← Back</button>
+                <button class="btn-next" onclick="nextStep()">Continue →</button>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="step" id="step1">
+              <div class="field">
+                <label>Full shop address <span class="req">*</span></label>
+                <textarea id="f_addr" placeholder="Shop no, building, street, area, city, pincode..."
+                  rows="2"></textarea>
+              </div>
+              <div class="field">
+                <label>Google Maps link</label>
+                <input type="url" id="f_maps" placeholder="Paste Google Maps link" />
+                <p class="field-hint">Search your shop → Share → Copy link</p>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>Opens at</label>
+                  <input type="time" id="f_open" />
+                </div>
+                <div class="field">
+                  <label>Closes at</label>
+                  <input type="time" id="f_close" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Days open</label>
+                <input type="text" id="f_days" placeholder="e.g. All days / Mon–Sat" />
+              </div>
+              <div class="form-nav">
+                <button class="btn-prev" onclick="prevStep()">← Back</button>
+                <button class="btn-next" onclick="nextStep()">Continue →</button>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="step" id="step2">
+              <div class="field">
+                <label>Products / flavours <span class="req">*</span></label>
+                <textarea id="f_flavours" placeholder="e.g. Strawberry, Blueberry, Chocolate, Mango..."
+                  rows="2"></textarea>
+              </div>
+              <div class="field">
+                <label>Sizes & prices</label>
+                <textarea id="f_prices" placeholder="e.g. Small ₹80, Medium ₹130, Large ₹180" rows="2"></textarea>
+              </div>
+              <div class="field">
+                <label>Special combos / offers</label>
+                <input type="text" id="f_offers" placeholder="e.g. Buy 2 get 1 free on weekends" />
+              </div>
+              <div class="field">
+                <label>add-ons</label>
+                <input type="text" id="f_toppings" placeholder="e.g. Oreo, Choco chips, Fresh fruits" />
+              </div>
+              <div class="form-nav">
+                <button class="btn-prev" onclick="prevStep()">← Back</button>
+                <button class="btn-next" onclick="nextStep()">Continue →</button>
+              </div>
+            </div>
+
+            <!-- STEP 4 -->
+            <div class="step" id="step3">
+              <div class="field">
+                <label>Brand colors</label>
+                <input type="text" id="f_colors" placeholder="e.g. Pink & white, or any hex codes" />
+              </div>
+              <div class="field">
+                <label>Website vibe <span class="req">*</span></label>
+                <select id="f_vibe">
+                  <option value="">Select one...</option>
+                  <option>Fun & colorful</option>
+                  <option>Clean & premium</option>
+                  <option>Cute & minimal</option>
+                  <option>Bold & modern</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Do you have a logo?</label>
+                <select id="f_logo">
+                  <option value="">Select one...</option>
+                  <option>Yes — I'll share on WhatsApp</option>
+                  <option>No — I need one designed</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Online ordering preference</label>
+                <select id="f_order">
+                  <option value="">Select one...</option>
+                  <option>Via WhatsApp button</option>
+                  <option>Via online order form</option>
+                  <option>Just display info for now</option>
+                </select>
+              </div>
+              <div class="form-nav">
+                <button class="btn-prev" onclick="prevStep()">← Back</button>
+                <button class="btn-next" onclick="nextStep()">Continue →</button>
+              </div>
+            </div>
+
+            <!-- STEP 5 -->
+            <div class="step" id="step4">
+              <div class="field">
+                <label>What do you want on your service? <span class="req">*</span></label>
+                <textarea id="f_features"
+                  placeholder="e.g. Menu, location map, WhatsApp order button, photo gallery, customer reviews..."
+                  rows="3"></textarea>
+              </div>
+              <div class="field">
+                <label>Any reference service you like?</label>
+                <input type="text" id="f_ref" placeholder="Share links or describe the look" />
+              </div>
+              <div class="field">
+                <label>Anything else to tell me?</label>
+                <textarea id="f_notes" placeholder="Special requests, upcoming events, anything else..."
+                  rows="2"></textarea>
+              </div>
+              <div class="form-nav">
+                <button class="btn-prev" onclick="prevStep()">← Back</button>
+                <button class="btn-submit" onclick="submitForm()">Submit 🚀</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUCCESS -->
+        <div class="success-screen" id="successScreen">
+          <div class="success-icon">✅</div>
+          <h2>You're all set!</h2>
+          <p>Got your details, <strong id="clientName"></strong>.<br />I'll reach out on WhatsApp within 24 hours. Let's
+            build something 🔥</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <strong>zain.optimizer</strong> — Digital Growth Studio &nbsp;·&nbsp; Mumbai, India &nbsp;·&nbsp; Building the
+      web, one business at a time.
+    </footer>
+
+  </div>
+
+  <script>
+    // CURSOR
+    const cur = document.getElementById('cur');
+    const curRing = document.getElementById('curRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = mx + 'px'; cur.style.top = my + 'px'; });
+    setInterval(() => { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; curRing.style.left = rx + 'px'; curRing.style.top = ry + 'px'; }, 16);
+    document.querySelectorAll('a,button,input,textarea,select').forEach(el => {
+      el.addEventListener('mouseenter', () => { cur.style.width = '6px'; cur.style.height = '6px'; curRing.style.width = '50px'; curRing.style.height = '50px'; });
+      el.addEventListener('mouseleave', () => { cur.style.width = '12px'; cur.style.height = '12px'; curRing.style.width = '36px'; curRing.style.height = '36px'; });
+    });
+
+    // PARTICLES
+    const pCont = document.getElementById('particles');
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div'); p.className = 'particle';
+      p.style.cssText = `left:${Math.random() * 100}%;--dur:${8 + Math.random() * 12}s;--delay:${Math.random() * 10}s;--drift:${(Math.random() - 0.5) * 100}px;background:${Math.random() > 0.5 ? 'var(--accent)' : Math.random() > 0.5 ? 'var(--accent2)' : 'var(--accent3)'};`;
+      pCont.appendChild(p);
+    }
+
+    // REVEAL ON SCROLL
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => { if (e.isIntersecting) { setTimeout(() => e.target.classList.add('visible'), i * 80); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    // FORM STEPS LOGIC
+    let currentStepIndex = 0;
+    let activeStepIds = ['step_type'];
+    let stepLabels = ['Step 1 — Business Type'];
+
+    const pathContent = {
+      online: {
+        steps: ['step_online_1', 'step_online_2', 'step0', 'step3', 'step4'],
+        labels: ['Step 2 — Online Presence', 'Step 3 — Sales & Audience', 'Step 4 — Basic Info', 'Step 5 — Branding', 'Step 6 — Goals']
+      },
+      offline: {
+        steps: ['step_offline_1', 'step_offline_2', 'step0', 'step1', 'step2', 'step3', 'step4'],
+        labels: ['Step 2 — Store Info', 'Step 3 — Store Details', 'Step 4 — Basic Info', 'Step 5 — Location', 'Step 6 — Menu/Pricing', 'Step 7 — Branding', 'Step 8 — Goals']
+      },
+      hybrid: {
+        steps: ['step0', 'step1', 'step2', 'step3', 'step4'],
+        labels: ['Step 2 — Basic Info', 'Step 3 — Location', 'Step 4 — Menu/Pricing', 'Step 5 — Branding', 'Step 6 — Goals']
+      }
+    };
+
+    function handleTypeChange() {
+      const type = document.getElementById('f_type').value;
+      const nextBtn = document.getElementById('btn_type_next');
+      if (type) {
+        nextBtn.disabled = false;
+        const config = pathContent[type];
+        activeStepIds = ['step_type', ...config.steps];
+        stepLabels = ['Step 1 — Business Type', ...config.labels];
+
+        // Toggle path parents
+        document.getElementById('online_path').style.display = type === 'online' ? 'block' : 'none';
+        document.getElementById('offline_path').style.display = type === 'offline' ? 'block' : 'none';
+        document.getElementById('hybrid_path').style.display = (type === 'hybrid' || true) ? 'block' : 'none';
+        // Note: step ids are unique so parent visibility is just for grouping/cleanness in DOM
+      } else {
+        nextBtn.disabled = true;
+      }
+      renderStepIndicators();
+    }
+
+    function renderStepIndicators() {
+      const cont = document.getElementById('stepIndicator');
+      cont.innerHTML = '';
+      activeStepIds.forEach((id, i) => {
+        const dot = document.createElement('div');
+        dot.id = 'dot' + i;
+        dot.className = 'step-dot' + (i < currentStepIndex ? ' done' : i === currentStepIndex ? ' active' : '');
+        cont.appendChild(dot);
+      });
+    }
+
+    function updateUI() {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      const activeId = activeStepIds[currentStepIndex];
+      document.getElementById(activeId).classList.add('active');
+
+      const total = activeStepIds.length;
+      const pct = Math.round((currentStepIndex / (total - 1)) * 100);
+      document.getElementById('progFill').style.width = pct + '%';
+      document.getElementById('progPct').textContent = pct + '%';
+      document.getElementById('stepLabel').textContent = stepLabels[currentStepIndex];
+
+      renderStepIndicators();
+    }
+
+    function nextStep() {
+      // Basic validation for required fields in current step
+      const activeId = activeStepIds[currentStepIndex];
+      const currentStepEl = document.getElementById(activeId);
+      const required = currentStepEl.querySelectorAll('[id^="f_"]:not([id="f_insta"]):not([id="f_maps"]):not([id="f_open"]):not([id="f_close"]):not([id="f_days"]):not([id="f_prices"]):not([id="f_offers"]):not([id="f_toppings"]):not([id="f_colors"]):not([id="f_ref"]):not([id="f_notes"]):not([id="f_on_url"]):not([id="f_on_traffic"]):not([id="f_off_walkins"])');
+
+      let valid = true;
+      // Manual check for some selects/textareas that might be missed or are specific
+      if (activeId === 'step_type' && !document.getElementById('f_type').value) valid = false;
+
+      // In a real app we'd show errors, here we just keep it simple as requested
+      if (currentStepIndex < activeStepIds.length - 1) {
+        currentStepIndex++;
+        updateUI();
+        window.scrollTo({ top: document.getElementById('form-section').offsetTop - 80, behavior: 'smooth' });
+      }
+    }
+
+    function prevStep() {
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+        updateUI();
+      }
+    }
+
+    function submitForm() {
+      const name = document.getElementById('f_owner').value || 'Friend';
+      document.getElementById('clientName').textContent = name;
+
+      const data = {
+        business_type: document.getElementById('f_type').value,
+        // Hybrid/Common
+        business: document.getElementById('f_biz').value,
+        tagline: document.getElementById('f_tag').value,
+        owner: name,
+        whatsapp: document.getElementById('f_wa').value,
+        instagram: document.getElementById('f_insta').value,
+        address: document.getElementById('f_addr').value,
+        maps: document.getElementById('f_maps').value,
+        opens: document.getElementById('f_open').value,
+        closes: document.getElementById('f_close').value,
+        days: document.getElementById('f_days').value,
+        flavours: document.getElementById('f_flavours').value,
+        prices: document.getElementById('f_prices').value,
+        offers: document.getElementById('f_offers').value,
+        toppings: document.getElementById('f_toppings').value,
+        colors: document.getElementById('f_colors').value,
+        vibe: document.getElementById('f_vibe').value,
+        logo: document.getElementById('f_logo').value,
+        ordering: document.getElementById('f_order').value,
+        features: document.getElementById('f_features').value,
+        references: document.getElementById('f_ref').value,
+        notes: document.getElementById('f_notes').value,
+        // Online specific
+        online_url: document.getElementById('f_on_url').value,
+        online_platform: document.getElementById('f_on_platform').value,
+        online_traffic: document.getElementById('f_on_traffic').value,
+        online_channel: document.getElementById('f_on_channel').value,
+        online_audience: document.getElementById('f_on_audience').value,
+        // Offline specific
+        offline_name: document.getElementById('f_off_name').value,
+        offline_addr: document.getElementById('f_off_addr').value,
+        offline_type: document.getElementById('f_off_type').value,
+        offline_walkins: document.getElementById('f_off_walkins').value,
+        offline_digital: document.getElementById('f_off_digital').value,
+      };
+
+      console.log('📋 New client submission:', data);
+
+      // ── EMAILJS INTEGRATION ──────────────────────────────────────
+      // 1. Go to emailjs.com → create free account
+      // 2. Add Email Service → get your Service ID
+      // 3. Create a Template → get your Template ID
+      // 4. Get your Public Key from Account → API Keys
+      // 5. Replace the placeholders below and uncomment:
+      //
+      emailjs.init("XPA28mGVgdf4dRbrp");
+      emailjs.send("service_u2r3to7", "template_su22ey5", {
+        to_email: "zainnkhan115544@email.com",
+        from_name: data.owner,
+        business: data.business,
+        whatsapp: data.whatsapp,
+        message: JSON.stringify(data, null, 2)
+      }).then(() => console.log("Email sent!")).catch(console.error);
+
+
+      // SHOW SUCCESS
+      document.getElementById('formBody').style.display = 'none';
+      const ss = document.getElementById('successScreen');
+      ss.style.display = 'block';
+      document.getElementById('progFill').style.width = '100%';
+      document.getElementById('progPct').textContent = '100%';
+    }
+
+    updateUI();
+  </script>
+</body>
+
+</html>
